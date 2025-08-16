@@ -1,7 +1,18 @@
 server:
   port: 8080
 
+
+logging:
+  level:
+    org:
+      springframework:
+        web: DEBUG
+
 spring:
+  session:
+    store-type: jdbc
+    jdbc:
+      initialize-schema: always
   datasource:
     url: jdbc:postgresql://localhost:5432/watchalongdb
     username: sriram

@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+
+logging:
+  level:
+    org:
+      springframework:
+        web: DEBUG
+
+spring:
+  session:
+    store-type: jdbc
+    jdbc:
+      initialize-schema: always
+  datasource:
+    url: jdbc:postgresql://localhost:5432/watchalongdb
+    username: sriram
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+      dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 791523243072-6dukmjcfk1sje51o24p58r33saan82as.apps.googleusercontent.com
+            client-secret: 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
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - profile
+              - email
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+# Allow local dev CORS if you run frontend on 5173
+app:
+  client:
+    url: http://localhost:5173

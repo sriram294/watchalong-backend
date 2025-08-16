@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -103,4 +104,13 @@ public class GroupController {
         if (gOpt.isEmpty()) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(gOpt.get());
     }
+
+    @GetMapping("/fetchGroups")
+    public ResponseEntity<List<GroupEntity>> getGroupList() {
+        List<GroupEntity> gList = groupRepository.findAll();
+        if (gList.isEmpty()) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(gList);
+    }
+
+
 }

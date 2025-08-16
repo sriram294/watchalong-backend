@@ -1,0 +1,14 @@
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\config\SecurityConfig.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\config\WebConfig.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\controller\GroupController.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\controller\WatchlistController.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\model\GroupEntity.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\model\Movie.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\model\User.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\model\Watchlist.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\MovieTrackerApplication.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\repository\GroupRepository.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\repository\MovieRepository.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\repository\UserRepository.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\repository\WatchlistRepository.java
+D:\Movie tracker\watchalong-backend\src\main\java\com\example\movietracker\service\CustomOidcUserService.java
