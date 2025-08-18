@@ -14,7 +14,7 @@ spring:
     jdbc:
       initialize-schema: always
   datasource:
-    url: jdbc:postgresql://localhost:5432/watchalongdb
+    url: ${{ Postgres.DATABASE_URL }}
     username: sriram
     password: postgres
   jpa:
