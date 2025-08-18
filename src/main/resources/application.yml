@@ -14,9 +14,9 @@ spring:
     jdbc:
       initialize-schema: always
   datasource:
-    url: ${{ Postgres.DATABASE_URL }}
-    username: sriram
-    password: postgres
+    url: jdbc:${{ Postgres.DATABASE_URL }}
+    username: postgres
+    password: YUufcOVmEcphpidpOVdNnGGEqADGzILg
   jpa:
     hibernate:
       ddl-auto: update
