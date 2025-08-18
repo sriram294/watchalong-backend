@@ -14,9 +14,9 @@ spring:
     jdbc:
       initialize-schema: always
   datasource:
-    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
-    username: ${PGUSER}
-    password: ${PGPASSWORD}
+    url: jdbc:postgresql://${{ Postgres.PGHOST }}:${{ Postgres.PGPORT }}/${{ Postgres.PGDATABASE }}
+    username: ${{ Postgres.PGUSER }}
+    password: ${{ Postgres.PGPASSWORD }}
   jpa:
     hibernate:
       ddl-auto: update
