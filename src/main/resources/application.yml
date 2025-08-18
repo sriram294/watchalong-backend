@@ -14,7 +14,7 @@ spring:
     jdbc:
       initialize-schema: always
   datasource:
-    url: jdbc:postgresql://postgres:YUufcOVmEcphpidpOVdNnGGEqADGzILg@postgres.railway.internal:5432/railway
+    url: jdbc:postgresql://postgres.railway.internal:5432/railway
     username: postgres
     password: YUufcOVmEcphpidpOVdNnGGEqADGzILg
   jpa:
