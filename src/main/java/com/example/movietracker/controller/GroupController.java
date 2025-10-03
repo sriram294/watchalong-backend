@@ -108,7 +108,7 @@ public class GroupController {
     @GetMapping("/fetchGroups")
     public ResponseEntity<List<GroupEntity>> getGroupList() {
         List<GroupEntity> gList = groupRepository.findAll();
-        if (gList.isEmpty()) return ResponseEntity.notFound().build();
+        if (gList.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(gList);
     }
 

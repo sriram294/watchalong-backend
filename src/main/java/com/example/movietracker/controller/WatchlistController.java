@@ -24,26 +24,28 @@ public class WatchlistController {
 
     // GET: /api/watchlist?userEmail=xyz
     @GetMapping
-    public List<Watchlist> getWatchlist(@RequestParam String userEmail) {
-        return watchlistRepository.findByUserEmail(userEmail);
+    public Watchlist getWatchlist(@AuthenticationPrincipal OidcUser oidcUser) {
+        return watchlistRepository.findByUserEmail(oidcUser.getEmail());
     }
 
     // POST: /api/watchlist/add
     @PostMapping("/add-movie")
-    public ResponseEntity<Watchlist> addMovie(@RequestParam Movie movie,@AuthenticationPrincipal OidcUser oidcUser) {
-        List<Watchlist> wList = watchlistRepository.findByUserEmail(oidcUser.getEmail());
-        if (wList.isEmpty()) return ResponseEntity.notFound().build();
-        Watchlist w = wList.get(0);
-        // simple add; in real app check duplicates
-        w.setMovieIds(movie.getId());
-        watchlistRepository.save(w);
-        return ResponseEntity.ok(w);
+    public ResponseEntity<Watchlist> addMovie(@RequestBody String movieId, @AuthenticationPrincipal OidcUser oidcUser) {
+        Watchlist wList = watchlistRepository.findByUserEmail(oidcUser.getEmail());
+        if (wList==null) {;
+            wList = new Watchlist();
+            wList.setUserEmail(oidcUser.getEmail());
+        }
+
+        wList.addMovie(movieId);
+        watchlistRepository.save(wList);
+        return ResponseEntity.ok(wList);
     }
 
     // DELETE: /api/watchlist/remove?userEmail=xyz&movieId=123
     @DeleteMapping("/remove")
     public void removeFromWatchlist(@RequestParam String userEmail,
                                     @RequestParam String movieId) {
-        watchlistRepository.deleteByUserEmailAndMovieId(userEmail, movieId);
+         watchlistRepository.deleteByMovieIdsContaining(movieId);
     }
 }

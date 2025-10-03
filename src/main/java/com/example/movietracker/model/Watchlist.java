@@ -14,8 +14,6 @@ public class Watchlist {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String movieTitle;
-    private String movieId;
 
     @ElementCollection
     private List<String> movieIds=new ArrayList<>();  // TMDB ID or internal ID
@@ -23,35 +21,26 @@ public class Watchlist {
 
     public Watchlist() {}
 
-    public Watchlist(String movieTitle, List<String> movieIds, String userEmail) {
-        this.movieTitle = movieTitle;
+    public Watchlist(List<String> movieIds, String userEmail) {
         this.movieIds = movieIds;
         this.userEmail = userEmail;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getMovieTitle() {
-        return movieTitle;
-    }
-
-    public void setMovieTitle(String movieTitle) {
-        this.movieTitle = movieTitle;
     }
 
     public List<String> getMovieIds() {
         return movieIds;
     }
 
-    public void setMovieIds(String movieId) {
-        movieIds.add(movieId);
-    }
-
     public void setMovieIds(List<String> movieIds) {
         this.movieIds = movieIds;
     }
+
+
+
+    public Long getId() {
+        return id;
+    }
+
+
 
     public String getUserEmail() {
         return userEmail;
@@ -61,24 +50,21 @@ public class Watchlist {
         this.userEmail = userEmail;
     }
 
-    public String getMovieId() {
-        return movieId;
-    }
-
-    public void setMovieId(String movieId) {
-        this.movieId = movieId;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Watchlist)) return false;
-        Watchlist that = (Watchlist) o;
-        return Objects.equals(id, that.id);
+    public void addMovie(String movieId) {
+        if (!movieIds.contains(movieId)) {
+            movieIds.add(movieId);
+        }
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return super.hashCode();
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        return super.equals(obj);
+    }
+
+
 }
