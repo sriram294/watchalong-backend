@@ -106,8 +106,8 @@ public class GroupController {
     }
 
     @GetMapping("/fetchGroups")
-    public ResponseEntity<List<GroupEntity>> getGroupList() {
-        List<GroupEntity> gList = groupRepository.findAll();
+    public ResponseEntity<List<GroupEntity>> getGroupList(@AuthenticationPrincipal OidcUser oidcUser) {
+        List<GroupEntity> gList = groupRepository.findByMembersEmail(oidcUser.getEmail());
         if (gList.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(gList);
     }
