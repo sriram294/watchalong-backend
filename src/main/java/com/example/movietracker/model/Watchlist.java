@@ -67,4 +67,7 @@ public class Watchlist {
     }
 
 
+    public void removeMovie(String movieId) {
+        movieIds.remove(movieId);
+    }
 }

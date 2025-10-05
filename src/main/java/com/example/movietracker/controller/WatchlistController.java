@@ -7,6 +7,8 @@ import com.example.movietracker.repository.WatchlistRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,22 +32,28 @@ public class WatchlistController {
 
     // POST: /api/watchlist/add
     @PostMapping("/add-movie")
-    public ResponseEntity<Watchlist> addMovie(@RequestBody String movieId, @AuthenticationPrincipal OidcUser oidcUser) {
+    public ResponseEntity<Watchlist> addMovie(@RequestParam String movieId, @AuthenticationPrincipal OidcUser oidcUser) {
         Watchlist wList = watchlistRepository.findByUserEmail(oidcUser.getEmail());
         if (wList==null) {;
             wList = new Watchlist();
             wList.setUserEmail(oidcUser.getEmail());
         }
-
+        System.out.println("Adding movie to watchlist: " + movieId);
         wList.addMovie(movieId);
         watchlistRepository.save(wList);
         return ResponseEntity.ok(wList);
     }
 
-    // DELETE: /api/watchlist/remove?userEmail=xyz&movieId=123
+    // DELETE: /api/watchlist/remove?movieId=123
+    @Transactional
     @DeleteMapping("/remove")
-    public void removeFromWatchlist(@RequestParam String userEmail,
-                                    @RequestParam String movieId) {
-         watchlistRepository.deleteByMovieIdsContaining(movieId);
+    public ResponseEntity<Watchlist> removeFromWatchlist(@RequestParam String movieId, @AuthenticationPrincipal OidcUser oidcUser) {
+        System.out.println("Removing movie from watchlist: " + movieId);
+        Watchlist wList = watchlistRepository.findByUserEmail(oidcUser.getEmail());
+        if (wList != null) {
+            wList.removeMovie(movieId); // Assumes Watchlist has a removeMovie(String) method
+            watchlistRepository.save(wList);
+        }
+        return ResponseEntity.ok(wList);
     }
 }
