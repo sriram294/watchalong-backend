@@ -6,7 +6,9 @@ logging:
   level:
     org:
       springframework:
-        web: DEBUG
+        web: INFO
+  file:
+    path: logs/application.log
 
 spring:
   session:
@@ -14,7 +16,7 @@ spring:
     jdbc:
       initialize-schema: always
   datasource:
-    url: jdbc:postgresql://
+    url: jdbc:postgresql://localhost:5432/watchalong
     username: postgres
     password: postgres
   jpa:
