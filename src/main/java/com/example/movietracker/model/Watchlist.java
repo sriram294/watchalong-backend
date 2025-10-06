@@ -1,5 +1,6 @@
 package com.example.movietracker.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -14,45 +15,49 @@ public class Watchlist {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    @JsonManagedReference
+    private User user;
 
-    @ElementCollection
-    private List<String> movieIds=new ArrayList<>();  // TMDB ID or internal ID
-    private String userEmail; // associate watchlist with a user
+    @ManyToMany
+    @JsonManagedReference
+    @JoinTable(
+        name = "watchlist_movies",
+        joinColumns = @JoinColumn(name = "watchlist_id"),
+        inverseJoinColumns = @JoinColumn(name = "movie_id")
+    )
+    private List<Movie> movies = new ArrayList<>();
 
     public Watchlist() {}
 
-    public Watchlist(List<String> movieIds, String userEmail) {
-        this.movieIds = movieIds;
-        this.userEmail = userEmail;
+    public Watchlist(List<Movie> movies, User user) {
+        this.movies = movies;
+        this.user = user;
     }
 
-    public List<String> getMovieIds() {
-        return movieIds;
+    public Watchlist(User user) {
+        this.user = user;
     }
 
-    public void setMovieIds(List<String> movieIds) {
-        this.movieIds = movieIds;
+    public List<Movie> getMovies() {
+        return movies;
     }
 
-
+    public void setMovies(List<Movie> movies) {
+        this.movies = movies;
+    }
 
     public Long getId() {
         return id;
     }
 
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
-
-    public String getUserEmail() {
-        return userEmail;
-    }
-
-    public void setUserEmail(String userEmail) {
-        this.userEmail = userEmail;
-    }
-
-    public void addMovie(String movieId) {
-        if (!movieIds.contains(movieId)) {
-            movieIds.add(movieId);
+    public void addMovie(Movie movie) {
+        if (!movies.contains(movie)) {
+            movies.add(movie);
         }
     }
 
@@ -67,7 +72,7 @@ public class Watchlist {
     }
 
 
-    public void removeMovie(String movieId) {
-        movieIds.remove(movieId);
+    public void removeMovie(Movie movie) {
+        movies.remove(movie);
     }
 }

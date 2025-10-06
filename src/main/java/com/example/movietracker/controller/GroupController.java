@@ -1,8 +1,6 @@
 package com.example.movietracker.controller;
 
-import com.example.movietracker.model.GroupEntity;
-import com.example.movietracker.model.Movie;
-import com.example.movietracker.model.User;
+import com.example.movietracker.model.*;
 import com.example.movietracker.repository.GroupRepository;
 import com.example.movietracker.repository.MovieRepository;
 import com.example.movietracker.repository.UserRepository;
@@ -68,45 +66,51 @@ public class GroupController {
         return ResponseEntity.ok("Joined");
     }
 
-    @PostMapping("/{groupId}/add-movie")
-public ResponseEntity<GroupEntity> addMovie(@PathVariable String groupId, @RequestBody Movie movie, @AuthenticationPrincipal OidcUser oidcUser) {
-            GroupEntity group = groupRepository.findById(groupId).orElse(null);
-            if (group == null) return ResponseEntity.notFound().build();
-
-            logger.info("Adding movie '{}' to group '{}'", movie.getTitle(), groupId);
-
-            Movie managedMovie = movieRepository.findById(movie.getId()).orElseGet(() -> movieRepository.save(movie));
-
-            if (group.getMovies().stream().noneMatch(m -> m.getId().equals(managedMovie.getId()))) {
-                group.getMovies().add(managedMovie);
-                groupRepository.save(group);
-            }
-
-            return ResponseEntity.ok(group);
+    @PostMapping(value = "/{groupId}/add-movie",consumes = "application/x-www-form-urlencoded")
+    public ResponseEntity<GroupEntity> addMovie(@PathVariable String groupId, @RequestParam String id,@RequestParam String title, @AuthenticationPrincipal OidcUser oidcUser) {
+        GroupEntity group = groupRepository.findById(groupId).orElse(null);
+        if (group == null) return ResponseEntity.notFound().build();
+        logger.info("Adding movie '{}' to group '{}'", title, groupId);
+        Movie managedMovie = movieRepository.findById(id).orElseGet(() -> movieRepository.save(new Movie(id, title)));
+        boolean alreadyLinked = group.getGroupMovieLinks().stream()
+            .anyMatch(link -> link.getMovie().getId().equals(managedMovie.getId()));
+        if (!alreadyLinked) {
+            GroupMovieLink link = new GroupMovieLink(group, managedMovie);
+            group.getGroupMovieLinks().add(link);
+            groupRepository.save(group);
         }
+        return ResponseEntity.ok(group);
+    }
+
     @PostMapping("/{groupId}/vote")
     public ResponseEntity<String> vote(@PathVariable String groupId, @RequestParam String movieId, @RequestParam boolean upvote, @AuthenticationPrincipal OidcUser oidcUser) {
-        Optional<GroupEntity> gOpt = groupRepository.findById(groupId);
-        if (gOpt.isEmpty()) return ResponseEntity.notFound().build();
-        GroupEntity g = gOpt.get();
-        Optional<Movie> mOpt = g.getMovies().stream().filter(m -> m.getId().equals(movieId)).findFirst();
-        if (mOpt.isEmpty()) return ResponseEntity.notFound().build();
-        Movie m = mOpt.get();
-        m.setVotes(m.getVotes() + (upvote ? 1 : -1));
-        groupRepository.save(g);
+        GroupEntity group = groupRepository.findById(groupId).orElse(null);
+        if (group == null) return ResponseEntity.notFound().build();
+        User user = userRepository.findByEmail(oidcUser.getEmail()).orElseThrow();
+        GroupMovieLink link = group.getGroupMovieLinks().stream()
+            .filter(l -> l.getMovie().getId().equals(movieId)).findFirst().orElse(null);
+        if (link == null) return ResponseEntity.notFound().build();
+        String userId = user.getId();
+        if (upvote) {
+            if (!link.getUpvotedBy().contains(userId)) link.getUpvotedBy().add(userId);
+            link.getDownvotedBy().remove(userId);
+        } else {
+            if (!link.getDownvotedBy().contains(userId)) link.getDownvotedBy().add(userId);
+            link.getUpvotedBy().remove(userId);
+        }
+        groupRepository.save(group);
         return ResponseEntity.ok("Voted");
     }
 
     @PostMapping("/{groupId}/review")
     public ResponseEntity<String> review(@PathVariable String groupId, @RequestParam String movieId, @RequestBody String review, @AuthenticationPrincipal OidcUser oidcUser) {
-        Optional<GroupEntity> gOpt = groupRepository.findById(groupId);
-        if (gOpt.isEmpty()) return ResponseEntity.notFound().build();
-        GroupEntity g = gOpt.get();
-        Optional<Movie> mOpt = g.getMovies().stream().filter(m -> m.getId().equals(movieId)).findFirst();
-        if (mOpt.isEmpty()) return ResponseEntity.notFound().build();
-        Movie m = mOpt.get();
-        m.getReviews().add(review);
-        groupRepository.save(g);
+        GroupEntity group = groupRepository.findById(groupId).orElse(null);
+        if (group == null) return ResponseEntity.notFound().build();
+        GroupMovieLink link = group.getGroupMovieLinks().stream()
+            .filter(l -> l.getMovie().getId().equals(movieId)).findFirst().orElse(null);
+        if (link == null) return ResponseEntity.notFound().build();
+        link.getReviews().add(review);
+        groupRepository.save(group);
         return ResponseEntity.ok("Review added");
     }
 
@@ -127,5 +131,28 @@ public ResponseEntity<GroupEntity> addMovie(@PathVariable String groupId, @Reque
         return ResponseEntity.ok(gList);
     }
 
+    @GetMapping("/{groupId}/movie/{movieId}")
+    public ResponseEntity<GroupMovieDetailDTO> getGroupMovieDetail(@PathVariable String groupId, @PathVariable String movieId) {
+        GroupEntity group = groupRepository.findById(groupId).orElse(null);
+        if (group == null) return ResponseEntity.notFound().build();
+        GroupMovieLink link = group.getGroupMovieLinks().stream()
+            .filter(l -> l.getMovie().getId().equals(movieId)).findFirst().orElse(null);
+        if (link == null) return ResponseEntity.notFound().build();
+        // Map user IDs to names
+        List<String> upvotedByNames = link.getUpvotedBy().stream()
+            .map(uid -> userRepository.findById(uid).map(User::getName).orElse(uid))
+            .toList();
+        List<String> downvotedByNames = link.getDownvotedBy().stream()
+            .map(uid -> userRepository.findById(uid).map(User::getName).orElse(uid))
+            .toList();
+        GroupMovieDetailDTO dto = new GroupMovieDetailDTO(
+            link.getMovie().getId(),
+            link.getMovie().getTitle(),
+            upvotedByNames,
+            downvotedByNames,
+            link.getReviews()
+        );
+        return ResponseEntity.ok(dto);
+    }
 
 }

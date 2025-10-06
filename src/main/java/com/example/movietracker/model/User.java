@@ -1,6 +1,9 @@
 package com.example.movietracker.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -14,6 +17,14 @@ public class User {
 
     private String name;
 
+    @ManyToMany(mappedBy = "members")
+    @JsonBackReference
+    private List<GroupEntity> groups = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonBackReference
+    private List<Watchlist> watchlists = new ArrayList<>();
+
     // getters and setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -23,4 +34,9 @@ public class User {
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+
+    public List<GroupEntity> getGroups() { return groups; }
+    public void setGroups(List<GroupEntity> groups) { this.groups = groups; }
+    public List<Watchlist> getWatchlists() { return watchlists; }
+    public void setWatchlists(List<Watchlist> watchlists) { this.watchlists = watchlists; }
 }
