@@ -4,7 +4,10 @@ import com.example.movietracker.model.GroupEntity;
 import com.example.movietracker.model.Movie;
 import com.example.movietracker.model.User;
 import com.example.movietracker.repository.GroupRepository;
+import com.example.movietracker.repository.MovieRepository;
 import com.example.movietracker.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -18,12 +21,15 @@ import java.util.UUID;
 @RequestMapping("/api/groups")
 public class GroupController {
 
+    private static final Logger logger = LoggerFactory.getLogger(GroupController.class);
     private final GroupRepository groupRepository;
     private final UserRepository userRepository;
+    private final MovieRepository movieRepository;
 
-    public GroupController(GroupRepository groupRepository, UserRepository userRepository) {
+    public GroupController(GroupRepository groupRepository, UserRepository userRepository, MovieRepository movieRepository) {
         this.groupRepository = groupRepository;
         this.userRepository = userRepository;
+        this.movieRepository = movieRepository;
     }
 
     @PostMapping("/create")
@@ -34,6 +40,7 @@ public class GroupController {
 
         // ensure user exists
         User user = userRepository.findByEmail(oidcUser.getEmail()).orElseThrow();
+        logger.info("Creating group '{}' with invite code '{}' by user '{}'", name, inviteCode, oidcUser.getEmail());
         g.getMembers().add(user);
         groupRepository.save(g);
 
@@ -62,16 +69,21 @@ public class GroupController {
     }
 
     @PostMapping("/{groupId}/add-movie")
-    public ResponseEntity<GroupEntity> addMovie(@PathVariable String groupId, @RequestBody Movie movie, @AuthenticationPrincipal OidcUser oidcUser) {
-        Optional<GroupEntity> gOpt = groupRepository.findById(groupId);
-        if (gOpt.isEmpty()) return ResponseEntity.notFound().build();
-        GroupEntity g = gOpt.get();
-        // simple add; in real app check duplicates
-        g.getMovies().add(movie);
-        groupRepository.save(g);
-        return ResponseEntity.ok(g);
-    }
+public ResponseEntity<GroupEntity> addMovie(@PathVariable String groupId, @RequestBody Movie movie, @AuthenticationPrincipal OidcUser oidcUser) {
+            GroupEntity group = groupRepository.findById(groupId).orElse(null);
+            if (group == null) return ResponseEntity.notFound().build();
 
+            logger.info("Adding movie '{}' to group '{}'", movie.getTitle(), groupId);
+
+            Movie managedMovie = movieRepository.findById(movie.getId()).orElseGet(() -> movieRepository.save(movie));
+
+            if (group.getMovies().stream().noneMatch(m -> m.getId().equals(managedMovie.getId()))) {
+                group.getMovies().add(managedMovie);
+                groupRepository.save(group);
+            }
+
+            return ResponseEntity.ok(group);
+        }
     @PostMapping("/{groupId}/vote")
     public ResponseEntity<String> vote(@PathVariable String groupId, @RequestParam String movieId, @RequestParam boolean upvote, @AuthenticationPrincipal OidcUser oidcUser) {
         Optional<GroupEntity> gOpt = groupRepository.findById(groupId);
@@ -101,13 +113,16 @@ public class GroupController {
     @GetMapping("/{groupId}")
     public ResponseEntity<GroupEntity> getGroup(@PathVariable String groupId, @AuthenticationPrincipal OidcUser oidcUser) {
         Optional<GroupEntity> gOpt = groupRepository.findById(groupId);
-        if (gOpt.isEmpty()) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(gOpt.get());
+        logger.info("Fetching group with ID '{}'", groupId);
+        logger.debug("fetched group: {}", gOpt);
+        return gOpt.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/fetchGroups")
     public ResponseEntity<List<GroupEntity>> getGroupList(@AuthenticationPrincipal OidcUser oidcUser) {
         List<GroupEntity> gList = groupRepository.findByMembersEmail(oidcUser.getEmail());
+        logger.info("Fetching groups for user '{}'", oidcUser.getEmail());
+        logger.debug("fetched groups: {}", gList);
         if (gList.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(gList);
     }

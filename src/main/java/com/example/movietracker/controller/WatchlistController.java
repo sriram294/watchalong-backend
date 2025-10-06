@@ -4,6 +4,8 @@ import com.example.movietracker.model.GroupEntity;
 import com.example.movietracker.model.Movie;
 import com.example.movietracker.model.Watchlist;
 import com.example.movietracker.repository.WatchlistRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -17,6 +19,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/watchlist")
 public class WatchlistController {
+
+    private static final Logger logger = LoggerFactory.getLogger(WatchlistController.class);
 
     private final WatchlistRepository watchlistRepository;
 
@@ -39,6 +43,7 @@ public class WatchlistController {
             wList.setUserEmail(oidcUser.getEmail());
         }
         System.out.println("Adding movie to watchlist: " + movieId);
+        logger.info("Adding movie to watchlist: {}", movieId);
         wList.addMovie(movieId);
         watchlistRepository.save(wList);
         return ResponseEntity.ok(wList);
@@ -49,8 +54,10 @@ public class WatchlistController {
     @DeleteMapping("/remove")
     public ResponseEntity<Watchlist> removeFromWatchlist(@RequestParam String movieId, @AuthenticationPrincipal OidcUser oidcUser) {
         System.out.println("Removing movie from watchlist: " + movieId);
+
         Watchlist wList = watchlistRepository.findByUserEmail(oidcUser.getEmail());
         if (wList != null) {
+            logger.info("Removing movie from watchlist: {}", movieId);
             wList.removeMovie(movieId); // Assumes Watchlist has a removeMovie(String) method
             watchlistRepository.save(wList);
         }
