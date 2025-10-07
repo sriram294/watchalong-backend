@@ -54,8 +54,8 @@ public class GroupController {
     }
 
     @PostMapping("/join")
-    public ResponseEntity<String> joinByInvite(@RequestParam String code, @AuthenticationPrincipal OidcUser oidcUser) {
-        Optional<GroupEntity> gOpt = groupRepository.findByInviteCode(code);
+    public ResponseEntity<String> joinByInvite(@RequestParam String inviteCode, @AuthenticationPrincipal OidcUser oidcUser) {
+        Optional<GroupEntity> gOpt = groupRepository.findByInviteCode(inviteCode);
         if (gOpt.isEmpty()) return ResponseEntity.notFound().build();
         GroupEntity g = gOpt.get();
         User user = userRepository.findByEmail(oidcUser.getEmail()).orElseThrow();
