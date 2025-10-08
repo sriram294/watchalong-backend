@@ -1,20 +1,27 @@
 package com.example.movietracker.config;
 
 import com.example.movietracker.service.CustomOidcUserService;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -39,23 +46,55 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated()
                 )
+                .addFilterBefore(targetUrlFilter(), UsernamePasswordAuthenticationFilter.class)
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/oauth2/authorization/google")
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService)).successHandler(successHandler())
                 )
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()));// if you’re using JWT/sessionless APIs, disable CSRF for /api/**
-        ;
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()));
 
-        // 👇 Important part: return 401 instead of redirect for API calls
         http.exceptionHandling(ex -> ex
                 .defaultAuthenticationEntryPointFor(
-                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), // 401
-                        request -> request.getRequestURI().startsWith("/api/") // only for API
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        request -> request.getRequestURI().startsWith("/api/")
                 )
         );
 
         return http.build();
+    }
+
+    @Bean
+    public Filter targetUrlFilter() {
+        return new OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+                    throws ServletException, IOException {
+                String targetUrl = request.getParameter("targetUrl");
+                if (targetUrl != null && !targetUrl.isEmpty()) {
+                    HttpSession session = request.getSession();
+                    session.setAttribute("targetUrl", targetUrl);
+                }
+                filterChain.doFilter(request, response);
+            }
+        };
+    }
+
+    @Bean
+    public AuthenticationSuccessHandler successHandler() {
+        return new AuthenticationSuccessHandler() {
+            @Override
+            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws java.io.IOException, jakarta.servlet.ServletException {
+                HttpSession session = request.getSession(false);
+                String targetUrl = (session != null) ? (String) session.getAttribute("targetUrl") : null;
+                if (targetUrl != null && !targetUrl.isEmpty()) {
+                    session.removeAttribute("targetUrl");
+                    response.sendRedirect(targetUrl);
+                } else {
+                    response.sendRedirect("http://localhost:5173/"); // fallback
+                }
+            }
+        };
     }
 
     @Bean
@@ -69,14 +108,5 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
-    }
-
-     @Bean
-    public AuthenticationSuccessHandler successHandler() {
-        // Change URL to your frontend dashboard
-        SimpleUrlAuthenticationSuccessHandler handler =
-                new SimpleUrlAuthenticationSuccessHandler("http://localhost:5173/");
-        handler.setAlwaysUseDefaultTargetUrl(true);
-        return handler;
     }
 }
