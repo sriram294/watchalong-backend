@@ -15,6 +15,9 @@ spring:
     store-type: jdbc
     jdbc:
       initialize-schema: always
+    cookie:
+      same-site: None
+      secure: true
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOSTNAME}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
