@@ -92,6 +92,7 @@ public class SecurityConfig {
                     response.sendRedirect(targetUrl);
                 } else {
                     String defaultRedirect = System.getenv("RENDER_EXTERNAL_URL");
+                    logger.info("RENDER_EXTERNAL_URL value: " + defaultRedirect);
                     if (defaultRedirect == null || defaultRedirect.isEmpty()) {
                         defaultRedirect = "http://localhost:5173/";
                     }
