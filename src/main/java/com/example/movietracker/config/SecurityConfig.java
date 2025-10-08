@@ -91,8 +91,8 @@ public class SecurityConfig {
                     session.removeAttribute("targetUrl");
                     response.sendRedirect(targetUrl);
                 } else {
-                    String defaultRedirect = System.getenv("RENDER_EXTERNAL_URL");
-                    logger.info("RENDER_EXTERNAL_URL value: " + defaultRedirect);
+                    String defaultRedirect = System.getenv("FRONTEND_REDIRECT_URL");
+                    logger.info("FRONTEND_REDIRECT_URL value: " + defaultRedirect);
                     if (defaultRedirect == null || defaultRedirect.isEmpty()) {
                         defaultRedirect = "http://localhost:5173/";
                     }
