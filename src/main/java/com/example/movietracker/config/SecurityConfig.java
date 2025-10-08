@@ -91,7 +91,11 @@ public class SecurityConfig {
                     session.removeAttribute("targetUrl");
                     response.sendRedirect(targetUrl);
                 } else {
-                    response.sendRedirect("http://localhost:5173/"); // fallback
+                    String defaultRedirect = System.getenv("RENDER_EXTERNAL_URL");
+                    if (defaultRedirect == null || defaultRedirect.isEmpty()) {
+                        defaultRedirect = "http://localhost:5173/";
+                    }
+                    response.sendRedirect(defaultRedirect);
                 }
             }
         };
@@ -100,10 +104,14 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173")); // frontend URL
+        String frontendOrigin = System.getenv("FRONTEND_ORIGIN");
+        if (frontendOrigin == null || frontendOrigin.isEmpty()) {
+            frontendOrigin = "http://localhost:5173";
+        }
+        configuration.setAllowedOrigins(List.of(frontendOrigin));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(true); // ✅ needed because you use withCredentials: true in Axios
+        configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
