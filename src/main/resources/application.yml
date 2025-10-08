@@ -16,9 +16,9 @@ spring:
     jdbc:
       initialize-schema: always
   datasource:
-    url: jdbc:postgresql://localhost:5432/watchalong
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://process.env.postgres_hostname:5432/watchalongdb
+    username: admin
+    password: SJdFIXPWXERvZQjwYBNWYUHbRz3uypIP
   jpa:
     hibernate:
       ddl-auto: update
