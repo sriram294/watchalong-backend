@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.Map;
 
 public class JwtAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
-    @Value("${RENDER_EXTERNAL_URL:http://localhost:5173}")
+    @Value("${FRONTEND_REDIRECT_URL:http://localhost:5173}")
     private String frontendOrigin;
 
     @Override

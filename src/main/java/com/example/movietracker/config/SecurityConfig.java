@@ -22,7 +22,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
     private static final Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
 
-    @Value("${RENDER_EXTERNAL_URL:http://localhost:5173}")
+    @Value("${FRONTEND_ORIGIN:http://localhost:5173}")
     private String frontendOrigin;
 
     private final CustomOidcUserService oidcUserService;
