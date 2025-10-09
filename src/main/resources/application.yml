@@ -11,17 +11,10 @@ logging:
     path: logs/application.log
 
 spring:
-  session:
-    store-type: jdbc
-    jdbc:
-      initialize-schema: always
-    cookie:
-      same-site: None
-      secure: true
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOSTNAME}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
-    username: ${POSTGRES_USER}
-    password: ${POSTGRES_PASSWORD}
+    url: jdbc:postgresql://${POSTGRES_HOSTNAME:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:watchalong}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
   jpa:
     hibernate:
       ddl-auto: update
