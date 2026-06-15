@@ -28,8 +28,8 @@ spring:
       client:
         registration:
           google:
-            client-id: 791523243072-6dukmjcfk1sje51o24p58r33saan82as.apps.googleusercontent.com
-            client-secret: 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
+            client-id:
+            client-secret: 
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
             scope:
               - openid
