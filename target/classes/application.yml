@@ -11,19 +11,18 @@ logging:
     path: logs/application.log
 
 spring:
-  session:
-    store-type: jdbc
-    jdbc:
-      initialize-schema: always
   datasource:
-    url: jdbc:postgresql://localhost:5432/watchalong
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://${POSTGRES_HOSTNAME:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:watchalong}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
       dialect: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
+  session:
+    jdbc:
+      initialize-schema: always
   security:
     oauth2:
       client:
