@@ -1,9 +1,11 @@
 package com.example.movietracker.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -21,11 +23,15 @@ public class User {
     @JsonBackReference
     private List<GroupEntity> groups = new ArrayList<>();
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonBackReference
-    private List<Watchlist> watchlists = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(
+        name = "user_watchlist",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "movie_id")
+    )
+    @JsonIgnore
+    private List<Movie> watchlist = new ArrayList<>();
 
-    // getters and setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
@@ -37,6 +43,17 @@ public class User {
 
     public List<GroupEntity> getGroups() { return groups; }
     public void setGroups(List<GroupEntity> groups) { this.groups = groups; }
-    public List<Watchlist> getWatchlists() { return watchlists; }
-    public void setWatchlists(List<Watchlist> watchlists) { this.watchlists = watchlists; }
+
+    public List<Movie> getWatchlist() { return watchlist; }
+    public void setWatchlist(List<Movie> watchlist) { this.watchlist = watchlist; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof User u)) return false;
+        return id != null && id.equals(u.id);
+    }
+
+    @Override
+    public int hashCode() { return Objects.hashCode(id); }
 }

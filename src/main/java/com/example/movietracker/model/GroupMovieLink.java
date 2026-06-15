@@ -1,8 +1,10 @@
 package com.example.movietracker.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,23 +25,28 @@ public class GroupMovieLink {
     @JsonManagedReference
     private Movie movie;
 
-    @ElementCollection
-    @CollectionTable(name = "group_movie_upvoted_by", joinColumns = @JoinColumn(name = "group_movie_link_id"))
-    private List<String> upvotedBy = new ArrayList<>();
+    @ManyToOne
+    @JoinColumn(name = "added_by")
+    @JsonIgnore
+    private User addedBy;
 
-    @ElementCollection
-    @CollectionTable(name = "group_movie_downvoted_by", joinColumns = @JoinColumn(name = "group_movie_link_id"))
-    private List<String> downvotedBy = new ArrayList<>();
+    private Instant addedAt = Instant.now();
 
-    @ElementCollection
-    @CollectionTable(name = "group_movie_reviews", joinColumns = @JoinColumn(name = "group_movie_link_id"))
-    private List<String> reviews = new ArrayList<>();
+    @OneToMany(mappedBy = "link", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Vote> votes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "link", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Review> reviews = new ArrayList<>();
 
     public GroupMovieLink() {}
 
-    public GroupMovieLink(GroupEntity group, Movie movie) {
+    public GroupMovieLink(GroupEntity group, Movie movie, User addedBy) {
         this.group = group;
         this.movie = movie;
+        this.addedBy = addedBy;
+        this.addedAt = Instant.now();
     }
 
     public Long getId() { return id; }
@@ -47,10 +54,10 @@ public class GroupMovieLink {
     public void setGroup(GroupEntity group) { this.group = group; }
     public Movie getMovie() { return movie; }
     public void setMovie(Movie movie) { this.movie = movie; }
-    public List<String> getUpvotedBy() { return upvotedBy; }
-    public void setUpvotedBy(List<String> upvotedBy) { this.upvotedBy = upvotedBy; }
-    public List<String> getDownvotedBy() { return downvotedBy; }
-    public void setDownvotedBy(List<String> downvotedBy) { this.downvotedBy = downvotedBy; }
-    public List<String> getReviews() { return reviews; }
-    public void setReviews(List<String> reviews) { this.reviews = reviews; }
+    public User getAddedBy() { return addedBy; }
+    public void setAddedBy(User addedBy) { this.addedBy = addedBy; }
+    public Instant getAddedAt() { return addedAt; }
+    public List<Vote> getVotes() { return votes; }
+    public List<Review> getReviews() { return reviews; }
+    public void setReviews(List<Review> reviews) { this.reviews = reviews; }
 }

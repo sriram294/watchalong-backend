@@ -17,9 +17,12 @@ spring:
     password: ${POSTGRES_PASSWORD:postgres}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
       dialect: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
+  session:
+    jdbc:
+      initialize-schema: always
   security:
     oauth2:
       client:

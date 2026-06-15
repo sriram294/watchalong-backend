@@ -52,6 +52,7 @@ public class GroupEntity {
     public String getInviteCode() { return inviteCode; }
     public void setInviteCode(String inviteCode) { this.inviteCode = inviteCode; }
     public List<User> getMembers() { return members; }
+    public void setMembers(List<User> members) { this.members = members; }
     public User getCreatedBy() { return createdBy; }
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }
     public List<GroupMovieLink> getGroupMovieLinks() { return groupMovieLinks; }
